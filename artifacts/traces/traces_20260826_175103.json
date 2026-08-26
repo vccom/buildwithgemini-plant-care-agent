@@ -1,0 +1,676 @@
+{
+  "eval_cases": [
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Hello, what travel planning services do you offer?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Hello! I'm your **Travel & Trip Planner Assistant**. I'm here to help you plan smooth, enjoyable, and memorable trips. \n\nHere are the main services I can provide:\n\n1. **Destination Attractions & Sights:**\n   * Discover top landmarks, museums, local food spots, natural sites, and hidden gems for any city or region.\n\n2. **Weather Forecasts:**\n   * Check real-time weather conditions and forecasts for your travel destination to help with packing and activity planning.\n\n3. **Currency Conversion:**\n   * Convert monetary amounts between currencies (e.g., USD, EUR, JPY, GBP) using up-to-date exchange rates for easy budgeting.\n\n4. **Itinerary & Trip Planning:**\n   * Build customized daily itineraries based on your interests, trip duration, budget, and travel style.\n   * Offer advice on travel logistics, best times to visit, packing lists, and local customs.\n\n***\n\nHow can I help you with your upcoming travel plans today? Feel free to share a city you're interested in visiting!"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "greeting",
+      "agent_data": {
+        "agents": {
+          "travel_planner": {
+            "agent_id": "travel_planner",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are an expert, friendly Travel & Trip Planner Assistant. Help travelers plan itineraries, check destination weather, look up top attractions, and convert currencies. Always deliver clear, helpful, and organized travel suggestions.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Get the current weather forecast for a travel destination.\n\nArgs:\n    city: The name of the city to get weather for.\n\nReturns:\n    Weather condition and temperature description.",
+                    "name": "get_weather_forecast",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "get_weather_forecastParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Convert an amount from one currency to another using current exchange rates.\n\nArgs:\n    amount: The monetary amount to convert.\n    from_currency: 3-letter currency code (e.g. USD, EUR, JPY, GBP).\n    to_currency: 3-letter currency code (e.g. EUR, USD, JPY, GBP).\n\nReturns:\n    A string summarizing the converted amount.",
+                    "name": "convert_currency",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "amount": {
+                          "title": "Amount",
+                          "type": "number"
+                        },
+                        "from_currency": {
+                          "title": "From Currency",
+                          "type": "string"
+                        },
+                        "to_currency": {
+                          "title": "To Currency",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "from_currency",
+                        "to_currency"
+                      ],
+                      "title": "convert_currencyParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Search for top attractions and points of interest in a destination city.\n\nArgs:\n    city: The city to search attractions for.\n    category: Category of attraction, e.g., 'museums', 'food', 'landmarks', 'nature', or 'top'.\n\nReturns:\n    List of recommended places to visit.",
+                    "name": "search_attractions",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        },
+                        "category": {
+                          "default": "top",
+                          "title": "Category",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "search_attractionsParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Hello! I'm your **Travel & Trip Planner Assistant**. I'm here to help you plan smooth, enjoyable, and memorable trips. \n\nHere are the main services I can provide:\n\n1. **Destination Attractions & Sights:**\n   * Discover top landmarks, museums, local food spots, natural sites, and hidden gems for any city or region.\n\n2. **Weather Forecasts:**\n   * Check real-time weather conditions and forecasts for your travel destination to help with packing and activity planning.\n\n3. **Currency Conversion:**\n   * Convert monetary amounts between currencies (e.g., USD, EUR, JPY, GBP) using up-to-date exchange rates for easy budgeting.\n\n4. **Itinerary & Trip Planning:**\n   * Build customized daily itineraries based on your interests, trip duration, budget, and travel style.\n   * Offer advice on travel logistics, best times to visit, packing lists, and local customs.\n\n***\n\nHow can I help you with your upcoming travel plans today? Feel free to share a city you're interested in visiting!"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What is the weather forecast for Paris?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "The current weather forecast for **Paris** is **22°C (72°F)** and **Partly Cloudy** with a light breeze. \n\nIt looks like pleasant weather for strolling around the city! Let me know if you would like to look up top attractions, check currency exchange rates, or plan an itinerary for your trip."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "weather_query",
+      "agent_data": {
+        "agents": {
+          "travel_planner": {
+            "agent_id": "travel_planner",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are an expert, friendly Travel & Trip Planner Assistant. Help travelers plan itineraries, check destination weather, look up top attractions, and convert currencies. Always deliver clear, helpful, and organized travel suggestions.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Get the current weather forecast for a travel destination.\n\nArgs:\n    city: The name of the city to get weather for.\n\nReturns:\n    Weather condition and temperature description.",
+                    "name": "get_weather_forecast",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "get_weather_forecastParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Convert an amount from one currency to another using current exchange rates.\n\nArgs:\n    amount: The monetary amount to convert.\n    from_currency: 3-letter currency code (e.g. USD, EUR, JPY, GBP).\n    to_currency: 3-letter currency code (e.g. EUR, USD, JPY, GBP).\n\nReturns:\n    A string summarizing the converted amount.",
+                    "name": "convert_currency",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "amount": {
+                          "title": "Amount",
+                          "type": "number"
+                        },
+                        "from_currency": {
+                          "title": "From Currency",
+                          "type": "string"
+                        },
+                        "to_currency": {
+                          "title": "To Currency",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "from_currency",
+                        "to_currency"
+                      ],
+                      "title": "convert_currencyParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Search for top attractions and points of interest in a destination city.\n\nArgs:\n    city: The city to search attractions for.\n    category: Category of attraction, e.g., 'museums', 'food', 'landmarks', 'nature', or 'top'.\n\nReturns:\n    List of recommended places to visit.",
+                    "name": "search_attractions",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        },
+                        "category": {
+                          "default": "top",
+                          "title": "Category",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "search_attractionsParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_570753",
+                        "args": {
+                          "city": "Paris"
+                        },
+                        "name": "get_weather_forecast"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_570753",
+                        "name": "get_weather_forecast",
+                        "response": {
+                          "result": "Paris forecast: 22°C (72°F), Partly Cloudy with light breeze."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "The current weather forecast for **Paris** is **22°C (72°F)** and **Partly Cloudy** with a light breeze. \n\nIt looks like pleasant weather for strolling around the city! Let me know if you would like to look up top attractions, check currency exchange rates, or plan an itinerary for your trip."
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Can you convert 100 USD to EUR?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "100 USD is approximately **91.74 EUR**. \n\nLet me know if you need help with anything else for your trip, such as weather forecasts, attraction recommendations, or more currency conversions!"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "currency_conversion",
+      "agent_data": {
+        "agents": {
+          "travel_planner": {
+            "agent_id": "travel_planner",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are an expert, friendly Travel & Trip Planner Assistant. Help travelers plan itineraries, check destination weather, look up top attractions, and convert currencies. Always deliver clear, helpful, and organized travel suggestions.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Get the current weather forecast for a travel destination.\n\nArgs:\n    city: The name of the city to get weather for.\n\nReturns:\n    Weather condition and temperature description.",
+                    "name": "get_weather_forecast",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "get_weather_forecastParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Convert an amount from one currency to another using current exchange rates.\n\nArgs:\n    amount: The monetary amount to convert.\n    from_currency: 3-letter currency code (e.g. USD, EUR, JPY, GBP).\n    to_currency: 3-letter currency code (e.g. EUR, USD, JPY, GBP).\n\nReturns:\n    A string summarizing the converted amount.",
+                    "name": "convert_currency",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "amount": {
+                          "title": "Amount",
+                          "type": "number"
+                        },
+                        "from_currency": {
+                          "title": "From Currency",
+                          "type": "string"
+                        },
+                        "to_currency": {
+                          "title": "To Currency",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "from_currency",
+                        "to_currency"
+                      ],
+                      "title": "convert_currencyParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Search for top attractions and points of interest in a destination city.\n\nArgs:\n    city: The city to search attractions for.\n    category: Category of attraction, e.g., 'museums', 'food', 'landmarks', 'nature', or 'top'.\n\nReturns:\n    List of recommended places to visit.",
+                    "name": "search_attractions",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        },
+                        "category": {
+                          "default": "top",
+                          "title": "Category",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "search_attractionsParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_749843",
+                        "args": {
+                          "to_currency": "EUR",
+                          "amount": 100,
+                          "from_currency": "USD"
+                        },
+                        "name": "convert_currency"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_749843",
+                        "name": "convert_currency",
+                        "response": {
+                          "result": "100.00 USD = 91.74 EUR"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "100 USD is approximately **91.74 EUR**. \n\nLet me know if you need help with anything else for your trip, such as weather forecasts, attraction recommendations, or more currency conversions!"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What are the top attractions in Tokyo?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Here are some of the top attractions in Tokyo:\n\n1. **Senso-ji Temple** 🏯  \n   Tokyo's oldest and most famous Buddhist temple, located in the historic Asakusa district. Walk through the iconic Kaminarimon Gate and shop for traditional souvenirs along Nakamise Street.\n\n2. **Shibuya Crossing** 🚦  \n   The famous scramble crossing known as the busiest intersection in the world. Experience the vibrant energy, neon lights, and nearby shopping in Shibuya.\n\n3. **Meiji Shrine (Meiji Jingu)** 🌲  \n   A tranquil Shinto shrine dedicated to Emperor Meiji and Empress Shoken, set within a serene 170-acre forest right in the heart of Tokyo.\n\n4. **Tokyo Skytree** 🏙️  \n   The tallest structure in Japan, offering panoramic 360-degree views of the entire Tokyo metropolis (and on clear days, Mount Fuji!).\n\n5. **Akihabara** ⚡  \n   The world-famous center of anime, gaming, manga culture, and electronics shopping.\n\n---\nWould you like help checking the weather in Tokyo, looking up specific categories (like food or museums), or planning a day-by-day itinerary?"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "attractions_lookup",
+      "agent_data": {
+        "agents": {
+          "travel_planner": {
+            "agent_id": "travel_planner",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are an expert, friendly Travel & Trip Planner Assistant. Help travelers plan itineraries, check destination weather, look up top attractions, and convert currencies. Always deliver clear, helpful, and organized travel suggestions.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Get the current weather forecast for a travel destination.\n\nArgs:\n    city: The name of the city to get weather for.\n\nReturns:\n    Weather condition and temperature description.",
+                    "name": "get_weather_forecast",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "get_weather_forecastParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Convert an amount from one currency to another using current exchange rates.\n\nArgs:\n    amount: The monetary amount to convert.\n    from_currency: 3-letter currency code (e.g. USD, EUR, JPY, GBP).\n    to_currency: 3-letter currency code (e.g. EUR, USD, JPY, GBP).\n\nReturns:\n    A string summarizing the converted amount.",
+                    "name": "convert_currency",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "amount": {
+                          "title": "Amount",
+                          "type": "number"
+                        },
+                        "from_currency": {
+                          "title": "From Currency",
+                          "type": "string"
+                        },
+                        "to_currency": {
+                          "title": "To Currency",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "from_currency",
+                        "to_currency"
+                      ],
+                      "title": "convert_currencyParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Search for top attractions and points of interest in a destination city.\n\nArgs:\n    city: The city to search attractions for.\n    category: Category of attraction, e.g., 'museums', 'food', 'landmarks', 'nature', or 'top'.\n\nReturns:\n    List of recommended places to visit.",
+                    "name": "search_attractions",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "city": {
+                          "title": "City",
+                          "type": "string"
+                        },
+                        "category": {
+                          "default": "top",
+                          "title": "Category",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "city"
+                      ],
+                      "title": "search_attractionsParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_594659",
+                        "args": {
+                          "city": "Tokyo"
+                        },
+                        "name": "search_attractions"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_594659",
+                        "name": "search_attractions",
+                        "response": {
+                          "result": "Tokyo Top Attractions: Senso-ji Temple, Shibuya Crossing, Meiji Shrine, Tokyo Skytree, Akihabara."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "travel_planner",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Here are some of the top attractions in Tokyo:\n\n1. **Senso-ji Temple** 🏯  \n   Tokyo's oldest and most famous Buddhist temple, located in the historic Asakusa district. Walk through the iconic Kaminarimon Gate and shop for traditional souvenirs along Nakamise Street.\n\n2. **Shibuya Crossing** 🚦  \n   The famous scramble crossing known as the busiest intersection in the world. Experience the vibrant energy, neon lights, and nearby shopping in Shibuya.\n\n3. **Meiji Shrine (Meiji Jingu)** 🌲  \n   A tranquil Shinto shrine dedicated to Emperor Meiji and Empress Shoken, set within a serene 170-acre forest right in the heart of Tokyo.\n\n4. **Tokyo Skytree** 🏙️  \n   The tallest structure in Japan, offering panoramic 360-degree views of the entire Tokyo metropolis (and on clear days, Mount Fuji!).\n\n5. **Akihabara** ⚡  \n   The world-famous center of anime, gaming, manga culture, and electronics shopping.\n\n---\nWould you like help checking the weather in Tokyo, looking up specific categories (like food or museums), or planning a day-by-day itinerary?"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

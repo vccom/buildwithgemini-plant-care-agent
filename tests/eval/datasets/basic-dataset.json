@@ -1,0 +1,33 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "greeting",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Hello, what travel planning services do you offer?"}]
+      }
+    },
+    {
+      "eval_case_id": "weather_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "What is the weather forecast for Paris?"}]
+      }
+    },
+    {
+      "eval_case_id": "currency_conversion",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Can you convert 100 USD to EUR?"}]
+      }
+    },
+    {
+      "eval_case_id": "attractions_lookup",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "What are the top attractions in Tokyo?"}]
+      }
+    }
+  ]
+}
+

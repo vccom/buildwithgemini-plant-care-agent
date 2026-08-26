@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Care & Greenhouse Assistant</title>
+<!-- Optional: used only to draw A2UI Icon components. If it can't load (offline/
+     corp network), icons fall back to showing their name as text. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+<style>
+  :root { --accent:#2e7d32; --accent-light:#e8f5e9; --bg:#f4f7f4; --border:#d0ded0; --text:#2c3e2c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header { background:linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); color:#fff; padding:1rem 1.4rem; box-shadow:0 2px 10px rgba(0,0,0,0.1); display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:1.2rem; font-weight:700; display:flex; align-items:center; gap:.5rem; }
+  header .status-badge { background:rgba(255,255,255,0.2); border-radius:12px; padding:.25rem .7rem; font-size:.8rem; font-weight:500; }
+  
+  #log { flex:1; overflow-y:auto; padding:1.5rem; max-width:820px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:1rem; }
+  .msg { display:flex; flex-direction:column; max-width:85%; animation:fadeIn 0.25s ease-in-out; }
+  .msg.user { align-self:flex-end; align-items:flex-end; }
+  .msg.agent { align-self:flex-start; align-items:flex-start; }
+  .msg-sender { font-size:.78rem; font-weight:600; color:#557255; margin-bottom:.3rem; padding:0 .3rem; }
+  
+  .bubble { padding:.8rem 1.1rem; border-radius:14px; background:#ffffff; border:1px solid var(--border); box-shadow:0 2px 6px rgba(0,0,0,0.04); font-size:.98rem; line-height:1.5; white-space:pre-wrap; color:#222; }
+  .msg.user .bubble { background:var(--accent); color:#ffffff; border:none; border-bottom-right-radius:2px; box-shadow:0 3px 8px rgba(46,125,50,0.25); }
+  .msg.agent .bubble { border-left:4px solid var(--accent); border-bottom-left-radius:2px; background:#ffffff; }
+  
+  .bubble.rich { background:transparent; border:none; padding:0; max-width:100%; white-space:normal; box-shadow:none; }
+  
+  .examples { display:flex; gap:.6rem; padding:.6rem 1.2rem; background:#ffffff; border-top:1px solid var(--border); overflow-x:auto; }
+  .chip { background:var(--accent-light); border:1px solid #c8e6c9; border-radius:20px; padding:.45rem .9rem; font-size:.85rem; font-weight:500; color:#1b5e20; cursor:pointer; white-space:nowrap; transition:all .2s ease; }
+  .chip:hover { background:var(--accent); color:#ffffff; border-color:var(--accent); transform:translateY(-1px); box-shadow:0 2px 6px rgba(46,125,50,0.2); }
+  
+  form { display:flex; gap:.6rem; padding:1rem 1.2rem; border-top:1px solid var(--border); background:#ffffff; box-shadow:0 -2px 10px rgba(0,0,0,0.02); }
+  input { flex:1; padding:.8rem 1rem; border:1.5px solid var(--border); border-radius:10px; font-size:1rem; outline:none; transition:border-color .2s; }
+  input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(46,125,50,0.12); }
+  button { padding:.8rem 1.4rem; border:none; border-radius:10px; background:linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color:#fff; font-weight:600; font-size:.95rem; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+  button:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(46,125,50,0.3); }
+
+  /* --- A2UI component styles (Card, Column, Row, Text, Divider, List, Image, Icon) --- */
+  .a2card { border:1px solid var(--border); border-radius:12px; padding:1rem; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.06); max-width:100%; }
+  .a2card + .a2card, .a2col > .a2card { margin-top:.6rem; }
+  .a2col { display:flex; flex-direction:column; gap:.4rem; }
+  .a2row { display:flex; flex-direction:row; gap:.6rem; align-items:center; flex-wrap:wrap; }
+  .a2row.between { justify-content:space-between; }
+  .a2text { margin:0; line-height:1.4; }
+  .a2text.a2-h1 { font-size:1.5rem; font-weight:700; color:#1b5e20; }
+  .a2text.a2-h2 { font-size:1.25rem; font-weight:700; color:#1b5e20; }
+  .a2text.a2-h3 { font-size:1.1rem; font-weight:600; }
+  .a2text.a2-h4 { font-size:1rem; font-weight:600; }
+  .a2text.a2-caption { font-size:.85rem; color:#666; }
+  .a2divider { border:none; border-top:1px solid var(--border); margin:.4rem 0; width:100%; }
+  .a2img { max-width:100%; border-radius:8px; display:block; }
+  .material-symbols-outlined { font-family:'Material Symbols Outlined'; font-size:1.25rem; line-height:1; vertical-align:middle; color:var(--accent); }
+  
+  /* --- Lightbox Modal --- */
+  .lightbox { display:none; position:fixed; z-index:1000; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); backdrop-filter:blur(5px); justify-content:center; align-items:center; opacity:0; transition:opacity .25s ease; }
+  .lightbox.active { display:flex; opacity:1; }
+  .lightbox-content { position:relative; max-width:90vw; max-height:90vh; display:flex; flex-direction:column; align-items:center; }
+  .lightbox-content img { max-width:85vw; max-height:75vh; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.5); object-fit:contain; border:2px solid rgba(255,255,255,0.2); }
+  .lightbox-close { position:absolute; top:-40px; right:0; color:#fff; font-size:2.2rem; font-weight:bold; cursor:pointer; user-select:none; }
+  .lightbox-actions { margin-top:1.2rem; }
+  .lightbox-btn { background:linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color:#ffffff; text-decoration:none; padding:.7rem 1.4rem; border-radius:20px; font-weight:600; font-size:.9rem; box-shadow:0 4px 14px rgba(0,0,0,0.3); transition:transform .2s; }
+  .lightbox-btn:hover { transform:scale(1.04); }
+  .clickable-img { cursor:pointer; transition:transform 0.2s, box-shadow 0.2s; }
+  .clickable-img:hover { transform:scale(1.02); box-shadow:0 6px 20px rgba(0,0,0,0.15); }
+  
+  /* --- Image Thumbnails in Prompt --- */
+  .chip-thumb { width:22px; height:22px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:.4rem; border:1px solid #a5d6a7; display:inline-block; }
+  .chip { display:inline-flex; align-items:center; }
+  .prompt-thumb-badge { margin-top:.4rem; display:inline-flex; align-items:center; gap:.4rem; background:rgba(255,255,255,0.25); padding:.2rem .6rem; border-radius:12px; font-size:.78rem; font-weight:600; }
+  .input-thumb-preview { display:none; padding:.4rem 1.2rem; background:#e8f5e9; border-top:1px solid var(--border); font-size:.82rem; color:#1b5e20; font-weight:600; align-items:center; gap:.6rem; }
+  .input-thumb-preview.active { display:flex; }
+  .input-thumb-img { width:24px; height:24px; border-radius:4px; object-fit:cover; border:1px solid #a5d6a7; }
+
+  /* --- Markdown Formatting Styles --- */
+  .md-body strong { font-weight:700; color:#1b5e20; }
+  .md-body em { font-style:italic; }
+  .md-h1, .md-h2, .md-h3 { margin:.4rem 0 .2rem; color:#1b5e20; font-weight:700; }
+  .md-h1 { font-size:1.2rem; }
+  .md-h2 { font-size:1.1rem; }
+  .md-h3 { font-size:1rem; }
+  .md-ul { margin:.3rem 0; padding-left:1.2rem; }
+  .md-li { margin:.2rem 0; }
+  .md-spacer { height:.4rem; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Plant Care & Greenhouse Assistant</h1>
+  <div class="status-badge">🟢 Online</div>
+</header>
+<div id="log"></div>
+<div class="examples">
+  <button type="button" class="chip" onclick="sendPrompt('Watering schedule for my Monstera')">💧 Watering schedule for my Monstera</button>
+  <button type="button" class="chip" onclick="sendPrompt('Consult Herbal Library about lavender')">📚 Consult Herbal Library about lavender</button>
+  <button type="button" class="chip" onclick="sendPrompt('Generate a portrait of a Snake Plant')">
+    <img src="https://storage.googleapis.com/plant-care-media-04-08e57257be4a/portraits/plant_portrait_9f4646ac.jpg" class="chip-thumb" alt="Snake Plant Thumb">
+    🎨 Generate a portrait of a Snake Plant
+  </button>
+</div>
+<div id="input-thumb-bar" class="input-thumb-preview">
+  <img src="https://storage.googleapis.com/plant-care-media-04-08e57257be4a/portraits/plant_portrait_9f4646ac.jpg" class="input-thumb-img" alt="Thumbnail">
+  <span>🖼️ Plant Portrait Generation Mode (`gemini-3.1-flash-lite-image`)</span>
+</div>
+<form id="form">
+  <input id="input" placeholder="Ask something or request a plant portrait…" autocomplete="off" autofocus>
+  <button>Send</button>
+</form>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-content">
+    <span class="lightbox-close" onclick="closeLightbox(event)">&times;</span>
+    <img id="lightbox-img" src="" alt="Plant Portrait Preview">
+    <div class="lightbox-actions">
+      <a id="lightbox-download" class="lightbox-btn" href="" target="_blank" download>Open High-Res Image ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById("log");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+
+function sendPrompt(text) {
+  input.value = text;
+  form.dispatchEvent(new Event("submit"));
+}
+
+function openLightbox(src) {
+  const lb = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  const dl = document.getElementById("lightbox-download");
+  img.src = src;
+  dl.href = src;
+  lb.classList.add("active");
+}
+
+function closeLightbox(ev) {
+  if (ev.target.id === "lightbox" || ev.target.classList.contains("lightbox-close")) {
+    document.getElementById("lightbox").classList.remove("active");
+  }
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function bubble(who) {
+  const m = el("div", "msg " + who);
+  const senderLabel = who === "user" ? "👤 You" : "🌿 Assistant";
+  const labelEl = el("div", "msg-sender", senderLabel);
+  const b = el("div", "bubble");
+  m.appendChild(labelEl);
+  m.appendChild(b);
+  log.appendChild(m);
+  log.scrollTop = log.scrollHeight;
+  return b;
+}
+
+/* ----------------------------------------------------------------------------
+ * A2UI mini-renderer (v0.8 Basic Catalog subset).
+ * Renders Card / Column / Row / Text / Divider / List / Image / Icon.
+ * Anything else falls back to plain text (see renderReply). All text goes in via
+ * textContent and image URLs are validated, so agent output can't inject HTML.
+ * -------------------------------------------------------------------------- */
+
+// A "bound value" is usually {literalString: "..."}; we only support literals.
+function boundStr(v) {
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  if (typeof v.literalString === "string") return v.literalString;
+  return "";
+}
+
+// child ids of a component's props: single `child` and/or `children.explicitList`.
+function childIds(props) {
+  const ids = [];
+  if (props && typeof props.child === "string") ids.push(props.child);
+  const ch = props && props.children;
+  if (ch && Array.isArray(ch.explicitList)) for (const c of ch.explicitList) if (typeof c === "string") ids.push(c);
+  return ids;
+}
+
+// A2UI icon names are camelCase (locationOn); Material Symbols wants snake_case.
+function iconName(n) { return String(n || "").replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/\s+/g, "_").toLowerCase(); }
+
+function buildNode(id, comps, seen) {
+  if (!id || seen.has(id)) return null;   // missing / cycle guard
+  seen.add(id);
+  const spec = comps[id];
+  if (!spec || typeof spec !== "object") return null;
+  const type = Object.keys(spec)[0];
+  const props = spec[type] || {};
+  const kids = () => childIds(props).map(cid => buildNode(cid, comps, seen)).filter(Boolean);
+
+  switch (type) {
+    case "Card": {
+      const d = el("div", "a2card"); kids().forEach(n => d.appendChild(n)); return d;
+    }
+    case "Column":
+    case "List": {
+      const horizontal = type === "List" && props.direction === "horizontal";
+      const d = el("div", horizontal ? "a2row" : "a2col"); kids().forEach(n => d.appendChild(n)); return d;
+    }
+    case "Row": {
+      const d = el("div", "a2row" + (props.distribution === "spaceBetween" ? " between" : ""));
+      kids().forEach(n => d.appendChild(n)); return d;
+    }
+    case "Text": {
+      const t = el("div", "a2text");
+      const hint = String(props.usageHint || "body").toLowerCase();
+      if (["h1", "h2", "h3", "h4", "h5", "h6"].includes(hint)) t.classList.add("a2-" + hint);
+      else if (hint === "caption") t.classList.add("a2-caption");
+      t.textContent = boundStr(props.text);
+      return t;
+    }
+    case "Divider":
+      return el("hr", "a2divider");
+    case "Image": {
+      const src = boundStr(props.url || props.src);
+      if (!/^https?:\/\//i.test(src)) return null;   // only allow safe URLs
+      const img = el("img", "a2img clickable-img");
+      img.src = src;
+      img.alt = boundStr(props.alt) || "";
+      img.onclick = () => openLightbox(src);
+      return img;
+    }
+    case "Icon": {
+      const s = el("span", "material-symbols-outlined"); s.textContent = iconName(boundStr(props.name) || props.name); return s;
+    }
+    default:
+      return null;   // unknown component -> skipped (text fallback covers content)
+  }
+}
+
+// Render one or more A2UI messages (beginRendering + surfaceUpdate) into `container`.
+// Returns true if anything was drawn.
+function renderSurface(messages, container) {
+  const comps = {};
+  const roots = [];
+  for (const m of messages) {
+    if (m.beginRendering && typeof m.beginRendering.root === "string") roots.push(m.beginRendering.root);
+    const su = m.surfaceUpdate;
+    if (su && Array.isArray(su.components)) for (const c of su.components) if (c && c.id && c.component) comps[c.id] = c.component;
+  }
+  let rootIds = roots.filter(r => comps[r]);
+  if (rootIds.length === 0) {   // no valid root given -> infer un-referenced components
+    const referenced = new Set();
+    for (const id in comps) { const spec = comps[id]; childIds(spec[Object.keys(spec)[0]] || {}).forEach(c => referenced.add(c)); }
+    rootIds = Object.keys(comps).filter(id => !referenced.has(id));
+  }
+  let drew = false;
+  for (const rid of rootIds) { const node = buildNode(rid, comps, new Set()); if (node) { container.appendChild(node); drew = true; } }
+  return drew;
+}
+
+// Fallback: pull every Text value out of the messages as plain text.
+function flattenText(messages) {
+  const out = [];
+  for (const m of messages) {
+    const su = m.surfaceUpdate;
+    if (su && Array.isArray(su.components)) for (const c of su.components) if (c && c.component && c.component.Text) out.push(boundStr(c.component.Text.text));
+  }
+  return out.join("\n").trim();
+}
+
+function parseMarkdown(mdStr) {
+  if (!mdStr) return "";
+  let html = mdStr
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  html = html.replace(/^### (.*$)/gim, '<h3 class="md-h3">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="md-h2">$1</h2>');
+  html = html.replace(/^# (.*$)/gim, '<h1 class="md-h1">$1</h1>');
+
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+  html = html.replace(/^\s*[\*\-]\s+(.*$)/gim, '<li class="md-li">$1</li>');
+  html = html.replace(/(<li class="md-li">.*<\/li>\s*)+/g, '<ul class="md-ul">$&</ul>');
+
+  html = html.replace(/\n\n/g, '<div class="md-spacer"></div>');
+  html = html.replace(/\n/g, '<br>');
+
+  return html;
+}
+
+function renderReply(b, parts) {
+  b.textContent = "";   // clear the "…" placeholder
+  const texts = parts.filter(p => p && (p.kind === "text" || (!p.kind && p.text))).map(p => p.text || "");
+  const a2ui = parts.filter(p => p && p.kind === "a2ui" && p.data).map(p => p.data);
+
+  const textStr = texts.join("\n").trim();
+  if (textStr) {
+    const textNode = el("div", "md-body");
+    textNode.innerHTML = parseMarkdown(textStr);
+    b.appendChild(textNode);
+
+    // Auto-detect public GCS or HTTPS image URLs in response text
+    const urlRegex = /(https?:\/\/[^\s]+\.(?:jpg|jpeg|png|webp)|https:\/\/storage\.googleapis\.com\/[^\s]+)/gi;
+    const matches = [...textStr.matchAll(urlRegex)];
+    if (matches.length) {
+      for (const match of matches) {
+        const imgUrl = match[0];
+        const previewImg = el("img", "a2img clickable-img");
+        previewImg.src = imgUrl;
+        previewImg.style.marginTop = "0.6rem";
+        previewImg.onclick = () => openLightbox(imgUrl);
+        b.appendChild(previewImg);
+      }
+    }
+  }
+
+  if (a2ui.length) {
+    b.classList.add("rich");
+    if (!renderSurface(a2ui, b)) b.appendChild(el("div", null, flattenText(a2ui) || "(no card content)"));
+  }
+  if (!b.childNodes.length) b.textContent = "(no response)";
+  log.scrollTop = log.scrollHeight;
+}
+
+input.addEventListener("input", () => {
+  const v = input.value.toLowerCase();
+  const thumbBar = document.getElementById("input-thumb-bar");
+  if (/portrait|image|picture|drawing|photo/i.test(v)) {
+    thumbBar.classList.add("active");
+  } else {
+    thumbBar.classList.remove("active");
+  }
+});
+
+// The proxy returns { parts: [{kind:"text",text} | {kind:"a2ui",data}] }.
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const userBubble = bubble("user");
+  userBubble.textContent = text;
+  
+  if (/portrait|image|picture|drawing|photo/i.test(text)) {
+    const thumbDiv = el("div", "prompt-thumb-badge");
+    thumbDiv.innerHTML = `<img src="https://storage.googleapis.com/plant-care-media-04-08e57257be4a/portraits/plant_portrait_9f4646ac.jpg" class="chip-thumb" style="width:18px;height:18px"> <span>🖼️ Image Portrait Request</span>`;
+    userBubble.appendChild(thumbDiv);
+  }
+
+  document.getElementById("input-thumb-bar").classList.remove("active");
+  input.value = "";
+  const b = bubble("agent"); b.textContent = "…";
+  try {
+    const res = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
+    // Read as text first, then parse. If the proxy ever returns a non-JSON error
+    // page (e.g. a plain "Internal Server Error"), show that body instead of a
+    // cryptic "Unexpected token" JSON error.
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(`Server returned non-JSON (HTTP ${res.status}). ${raw.slice(0, 300)}`); }
+    renderReply(b, data.parts || []);
+  } catch (e) {
+    b.textContent = "Error: " + e.message;
+  }
+});
+</script>
+</body>
+</html>
